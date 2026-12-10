@@ -82,7 +82,7 @@ end
 # This function moves a network by a given velocity field. 
 # It comes in three types
 # Displacements as separate arrays
-function MoveNetwork!(mymesh::LagMesh,x::Vector{<: Real},y::Vector{<: Real})
+function MoveNetwork!(mymesh::LagMesh,x::Vector{<:Real},y::Vector{<:Real})
 	# First lets have some sanity checks to make sure that 
 	if ~(size(x) == size(y))
 		throw(ArgumentError("Size of displacements do not match"));
@@ -100,7 +100,7 @@ function MoveNetwork!(mymesh::LagMesh,x::Vector{<: Real},y::Vector{<: Real})
 end
 
 # Displacements as a vector of vectors
-function MoveNetwork!(mymesh::LagMesh,X::Vector{<: Vector{<: Real}})
+function MoveNetwork!(mymesh::LagMesh,X::Vector{<:Vector{<:Real}})
 	# First lets have some sanity checks to make sure that 
 	if ~(length(X[1]) == 2)
 		throw(ArgumentError("Size of displacements is not appropriate"));
@@ -133,7 +133,7 @@ function MoveNetwork!(mymesh::LagMesh,X::Vector{<:StaticArrays.SVector{2,<:Real}
 end
 
 
-function ElasticForceCalc(mymesh::LagMesh,mu::T1,kappa::T2) where {T1 <: Real,T2 <: Real}
+function ElasticForceCalc(mymesh::LagMesh,mu::Real,kappa::Real)
 	#This calculates the elastic force in the LagMesh due to its current configuration
 	# mu is the shear modulus 
 	# kappa is the bulk modulus (elastic resistance to area increases)

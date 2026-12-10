@@ -187,7 +187,7 @@ end
 
 # Operator a*I - b*Laplacian. Its eigenvalues are a + b*|k|^2, since the Laplacian's are -|k|^2.
 # Uses the true spectral Laplacian (which differs from D*G at Nyquist frequency on even grids).
-function MakePeriodicHelmholtz(mygrid::PeriodicEulGrid, a::Real, b::Real)
+function MakePeriodicHelmholtz(mygrid::PeriodicEulGrid,a::Real,b::Real)
 	if a < 0 || b < 0
 		throw(ArgumentError("a and b must be non-negative (otherwise the operator can be singular or indefinite)"));
 	end

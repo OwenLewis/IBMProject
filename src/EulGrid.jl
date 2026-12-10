@@ -66,7 +66,7 @@ end
 ###############################################
 
 #No need to specify the redundant information
-function PeriodicEulGrid(Lx::T,Ly::T,Ux::T,Uy::T,Nx::Int,Ny::Int) where T<:Real
+function PeriodicEulGrid(Lx::Real,Ly::Real,Ux::Real,Uy::Real,Nx::Int,Ny::Int)
 	L = Ux - Lx;
 	H = Uy - Ly;
 	dx = L/Nx;
@@ -78,7 +78,7 @@ function PeriodicEulGrid(Lx::T,Ly::T,Ux::T,Uy::T,Nx::Int,Ny::Int) where T<:Real
 end
 
 #If lower bounds are not specified, we assume they're zero
-function PeriodicEulGrid(Ux::T,Uy::T,Nx::Int,Ny::Int) where T<:Real
+function PeriodicEulGrid(Ux::Real,Uy::Real,Nx::Int,Ny::Int)
 	Lx = 0.0;
 	Ly = 0.0;
 	L = Ux - Lx;
@@ -118,7 +118,7 @@ function ScalarGridData(mygrid::AbstractGrid)
 end
 
 #If data is specified, convert type
-function ScalarGridData(ux::Matrix{T},mygrid::AbstractGrid) where T<:Real
+function ScalarGridData(ux::Matrix{<:Real},mygrid::AbstractGrid)
 	griddata::ScalarGridData = ScalarGridData(convert(Matrix{Float64}, ux),mygrid)
 	return griddata
 end
@@ -132,7 +132,7 @@ function VectorGridData(mygrid::AbstractGrid)
 end
 
 #If data is specified, convert type
-function VectorGridData(ux::Matrix{T},uy::Matrix{S},mygrid::AbstractGrid) where {T<:Real, S<:Real}
+function VectorGridData(ux::Matrix{<:Real},uy::Matrix{<:Real},mygrid::AbstractGrid)
 	griddata::VectorGridData = VectorGridData(convert(Matrix{Float64}, ux),convert(Matrix{Float64}, uy),mygrid);
 	return griddata
 end
