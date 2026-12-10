@@ -71,6 +71,41 @@ function Base.:-(A::SimplePeriodicDifferentialOperator)
 	return SimplePeriodicDifferentialOperator(A.grid, -A.Eigenvalues);
 end
 
+
+# Operators which are not simple. 
+# Gradient & Divergence operators need algebra too!
+
+#Multiplication
+function Base.:*(a::Real,L::GradientPeriodicDifferentialOperator)
+	return GradientPeriodicDifferentialOperator(L.grid,a.*L.EigenvaluesU,a.*L.EigenvaluesV)
+end
+function Base.:*(L::GradientPeriodicDifferentialOperator,a::Real)
+	return a*L
+end
+function Base.:*(a::Real,L::DivergencePeriodicDifferentialOperator)
+	return DivergencePeriodicDifferentialOperator(L.grid,a.*L.EigenvaluesU,a.*L.EigenvaluesV)
+end
+function Base.:*(L::DivergencePeriodicDifferentialOperator,a::Real)
+	return a*L
+end
+#Division
+function Base.:/(L::GradientPeriodicDifferentialOperator,a::Real)
+	return GradientPeriodicDifferentialOperator(L.grid,L.EigenvaluesU./a,L.EigenvaluesV./a)
+end
+function Base.:/(L::DivergencePeriodicDifferentialOperator,a::Real)
+	return DivergencePeriodicDifferentialOperator(L.grid,L.EigenvaluesU./a,L.EigenvaluesV./a)
+end
+#Unary Minus
+function Base.:-(L::GradientPeriodicDifferentialOperator)
+	return GradientPeriodicDifferentialOperator(L.grid,-L.EigenvaluesU,-L.EigenvaluesV)
+end
+function Base.:-(L::DivergencePeriodicDifferentialOperator)
+	return DivergencePeriodicDifferentialOperator(L.grid,-L.EigenvaluesU,-L.EigenvaluesV)
+end
+
+
+
+
 # Identity shifts, which could be useful for IBDL & IBSL. 
 # Works for any REAL multiple of the identity
 # This just avoids having to create an operator who's e-values are all a constant. 
@@ -125,6 +160,7 @@ function Base.:^(A::SimplePeriodicDifferentialOperator,n::Integer)
 	end
 	return SimplePeriodicDifferentialOperator(A.grid,A.Eigenvalues.^n);
 end
+
 
 ###############################################
 #     Now for some construction functions     #

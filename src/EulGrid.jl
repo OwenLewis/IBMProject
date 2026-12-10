@@ -191,6 +191,21 @@ function Component(v::VectorGridData,k::Integer)
 	end
 end
 
+# Return s[i,j] at one cell as a Float64
+Base.getindex(s::ScalarGridData,i::Integer,j::Integer) = s.U[i,j]
+
+# Assign s[i,j] = x using a Real at one cell
+function Base.setindex!(s::ScalarGridData,x::Real,i::Integer,j::Integer)
+	s.U[i,j] = x;
+	return s
+end
+
+# Accumulate into one cell
+function AddAt!(s::ScalarGridData,i::Integer,j::Integer,f::Real)
+	s.U[i,j] += f;
+	return s
+end
+
 ###############################################
 #      Lets define some grid data algebra     #
 ###############################################
@@ -259,6 +274,12 @@ end
 function Base.:*(b::VectorGridData,a::ScalarGridData)
 	CheckSameGrid(a,b,"multiplied")
 	return a*b;
+end
+
+#And...Pointwise Division
+function Base.:/(a::VectorGridData,b::ScalarGridData)
+	CheckSameGrid(a,b,"divided")
+	return VectorGridData(a.U./b.U,a.V./b.U,a.grid);
 end
 
 #Pointwise products of two vector fields
