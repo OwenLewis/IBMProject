@@ -54,7 +54,10 @@ export SimplePeriodicDifferentialOperator,
 export MeshVertex,
        MeshEdge,
        MeshFace, 
-       LagMesh
+       LagMesh,
+       ScalarNetworkSpread, 
+       ScalarNetworkInterp,
+       NetworkVertexIntegral
 
 #NetworkOpers.jl
 export ReadNetwork,

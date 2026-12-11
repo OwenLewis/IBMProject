@@ -39,12 +39,12 @@ mutable struct MeshVertex <: AbstractVertex
 	id::Int
 end
 
-function MeshVertex(X::Vector{<: Real})
+function MeshVertex(X::Vector{<:Real})
 	point::MeshVertex = MeshVertex(X,0)
 	return point
 end
 
-function MeshVertex(X::Vector{<: Real},id::Int)
+function MeshVertex(X::Vector{<:Real},id::Int)
 	if ~(length(X) == 2)
 		throw(ArgumentError("Location must be a 2D location"));
 	end
@@ -243,3 +243,83 @@ function ConnectMesh!(mymesh::LagMesh)
 end
 
 
+
+#################################################################################
+## Various functions necessary for spreading/interpolating to/from the network ##
+#################################################################################
+
+
+function ScalarNetworkSpread(data::Vector{Float64}, mymesh::LagMesh, mygrid::AbstractGrid; reference::Bool=true)
+    if ~(length(data) == mymesh.Mv)
+    	throw(ArgumentError("Size of data does not match network"))
+    end
+
+    output = zeros(mygrid.Nx, mygrid.Ny)
+    
+    for (i,v) in enumerate(mymesh.vertices)
+    	if reference 
+    		w = v.ref_area
+    	else 
+    		w = v.area
+    	end
+
+        ix, xweights = DeltaWeights(v.coords[1], mygrid.Lx, mygrid.dx, mygrid.Nx)
+        iy, yweights = DeltaWeights(v.coords[2], mygrid.Ly, mygrid.dy, mygrid.Ny)
+        
+        for (j,indx) in pairs(ix)
+        	for (k,indy) in pairs(iy)
+            	output[indx,indy] += data[i]*xweights[j]*yweights[k]*w
+            end
+        end
+    end
+
+    return output
+end
+
+function ScalarNetworkInterp(data::Matrix{Float64}, mymesh::LagMesh, mygrid::AbstractGrid)
+    if ~(size(data) == (mygrid.Nx,mygrid.Ny))
+		throw(ArgumentError("Size of data does not match grid"))
+	end
+
+    output = zeros(mymesh.Mv)
+    
+    for (i,v) in enumerate(mymesh.vertices)		
+    	
+        ix, xweights = DeltaWeights(v.coords[1], mygrid.Lx, mygrid.dx, mygrid.Nx)
+        iy, yweights = DeltaWeights(v.coords[2], mygrid.Ly, mygrid.dy, mygrid.Ny)
+        
+        for (j,indx) in pairs(ix)
+        	for (k,indy) in pairs(iy)
+            	output[i] = output[i] + data[indx,indy]*xweights[j]*yweights[k]*mygrid.dx*mygrid.dy
+            end
+        end
+    end
+
+    return output
+end
+
+
+###########################################################
+# Simple integration techniques will be necessary as well #
+###########################################################
+#Simplest quadrature rule possible is what we'll use. 
+
+function  NetworkVertexIntegral(data::Vector{Float64},mymesh::LagMesh; reference::Bool=true)
+	if ~(length(data) == mymesh.Mv)
+    	throw(ArgumentError("Size of data does not match network"))
+    end
+    summand = zeros(mymesh.Mv)
+
+    for (i,v) in enumerate(mymesh.vertices)
+    	if reference 
+    		w = v.ref_area
+    	else 
+    		w = v.area
+    	end
+
+        summand[i] = data[i]*w
+    end
+    output = sum(summand)
+
+    return output
+end
